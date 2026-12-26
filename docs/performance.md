@@ -1,8 +1,10 @@
 # Performance
 
-The compact backend uses `O(n*m + m*m)` storage for dimension `n` and history
-length `m`. It reuses coordinate, gradient, correction and factorization buffers;
-initially stationary solves skip unused history allocation.
+The compact backend uses `O(n*m + m*m)` storage for dimension `n` and
+`m = min(lmm, maxit + 1)`. Each accepted step can store one correction pair,
+including the step that reaches the iteration limit. Initially stationary
+solves skip history allocation. The backend reuses coordinate, gradient,
+correction and factorization buffers.
 
 ## Benchmarks
 

@@ -42,7 +42,7 @@
     "src/backend/native/compact/model_tests.rs": "1b3d8039715b3eeb4e030a4e54b0eb18b667f3ae37b94a2e499415dad2338288",
     "src/backend/native/compact/subspace.rs": "81352112f7954a8f93a6f89cd6425928a4cb300edee4d4cb85aa6e5f7b7c9bd4",
     "src/backend/native/compact.rs": "d220d0d1d731a6610c9cb7cf3fb75385f5ae12d09ee05204b81738ebb18a5d22",
-    "src/backend/native/iteration.rs": "9b97e77944501f98683a09befb8f07d65fb498bd159a9eff9f24f4455300c541",
+    "src/backend/native/iteration.rs": "a986fa264b5eb8da699c59f456cc08b75f2851a1858441923351a3b367ff943a",
     "src/backend/native/line_search/interpolation.rs": "8bf99f4bbad45b459d16209bb49257d4e81c0b694b19613efa198252b0ef2d4d",
     "src/backend/native/line_search/search.rs": "313c13ba54d7e9a05c70b64be4378ceb3421f92f4af11b3d2b2228e28f443e65",
     "src/backend/native/line_search.rs": "55ef4cd70804f65be327c20bbb3c8cf2b6b7d1bd52fa7a49510f59586f8dbb9e",
@@ -82,7 +82,7 @@
     "src/backend/native/compact/model_tests.rs": "1b3d8039715b3eeb4e030a4e54b0eb18b667f3ae37b94a2e499415dad2338288",
     "src/backend/native/compact/subspace.rs": "b51e2db5d1d90614b38b9c408d1470fbeb4eb1b2e4a9e3946e15656787575535",
     "src/backend/native/compact.rs": "d220d0d1d731a6610c9cb7cf3fb75385f5ae12d09ee05204b81738ebb18a5d22",
-    "src/backend/native/iteration.rs": "78afec96f18e19c6759de938462aec56100a6626bfbf2dae48786c9f11f72a0b",
+    "src/backend/native/iteration.rs": "60b7bfa912ed6724126651f3285b4fa915478808a2352676e25e07ee4fc72299",
     "src/backend/native/line_search/interpolation.rs": "8bf99f4bbad45b459d16209bb49257d4e81c0b694b19613efa198252b0ef2d4d",
     "src/backend/native/line_search/search.rs": "313c13ba54d7e9a05c70b64be4378ceb3421f92f4af11b3d2b2228e28f443e65",
     "src/backend/native/line_search.rs": "55ef4cd70804f65be327c20bbb3c8cf2b6b7d1bd52fa7a49510f59586f8dbb9e",
@@ -122,7 +122,7 @@
     "src/backend/native/compact/model_tests.rs": "1b3d8039715b3eeb4e030a4e54b0eb18b667f3ae37b94a2e499415dad2338288",
     "src/backend/native/compact/subspace.rs": "b51e2db5d1d90614b38b9c408d1470fbeb4eb1b2e4a9e3946e15656787575535",
     "src/backend/native/compact.rs": "d220d0d1d731a6610c9cb7cf3fb75385f5ae12d09ee05204b81738ebb18a5d22",
-    "src/backend/native/iteration.rs": "9b97e77944501f98683a09befb8f07d65fb498bd159a9eff9f24f4455300c541",
+    "src/backend/native/iteration.rs": "a986fa264b5eb8da699c59f456cc08b75f2851a1858441923351a3b367ff943a",
     "src/backend/native/line_search/interpolation.rs": "8bf99f4bbad45b459d16209bb49257d4e81c0b694b19613efa198252b0ef2d4d",
     "src/backend/native/line_search/search.rs": "313c13ba54d7e9a05c70b64be4378ceb3421f92f4af11b3d2b2228e28f443e65",
     "src/backend/native/line_search.rs": "55ef4cd70804f65be327c20bbb3c8cf2b6b7d1bd52fa7a49510f59586f8dbb9e",
@@ -151,5 +151,16 @@
     "src/profile.rs": "fef113f1ab1d7b615d3a4c1a00f0d5bc92c0dc68ef57cda7bde5d82e8189a20c",
     "src/result.rs": "b13fc58fc0d6f19a909856086a4ba51efbb8801c4e1c124db54816b03a331acc",
     "src/scaling.rs": "26b0f28b3a55ad194689f49573a266da363dbd959993bdcc506a9fefc93b5f17"
+  },
+  "history_budget_replay": {
+    "date": "2026-12-26",
+    "system": "macOS 26.3.1 (a) arm64",
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+    "comparison": "Rebuilt all four runs with the original sample counts. Every non-timing field matched. The CSVs retain their original timings.",
+    "original_iteration_sha256": {
+      "production_before": "9b97e77944501f98683a09befb8f07d65fb498bd159a9eff9f24f4455300c541",
+      "production_after": "78afec96f18e19c6759de938462aec56100a6626bfbf2dae48786c9f11f72a0b",
+      "production_buffered": "9b97e77944501f98683a09befb8f07d65fb498bd159a9eff9f24f4455300c541"
+    }
   }
 }
