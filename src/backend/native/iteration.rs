@@ -41,15 +41,18 @@ impl NativeBackend {
             .iter()
             .zip(upper)
             .all(|(l, u)| l.is_finite() && u.is_finite());
+        // Each accepted step can add at most one pair, including the step
+        // that triggers R's post-update iteration limit.
+        let max_steps = control.maxit.saturating_add(1);
         let mut state = compact::ExactCompactState::new(
             control.profile,
             initial.len(),
-            control.lmm,
+            control.lmm.min(max_steps),
             lower,
             upper,
         );
 
-        for iteration in 1..=control.maxit.saturating_add(1) {
+        for iteration in 1..=max_steps {
             let projected_norm = projected_gradient_norm(&x, &gradient, lower, upper);
             if projected_norm.is_finite() && projected_norm <= control.pgtol {
                 return Ok(success(
@@ -267,11 +270,6 @@ impl NativeBackend {
                 ));
             }
         }
-        Ok(iteration_limit(
-            x,
-            value,
-            counts,
-            control.maxit.saturating_add(1),
-        ))
+        Ok(iteration_limit(x, value, counts, max_steps))
     }
 }

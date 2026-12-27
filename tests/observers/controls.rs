@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn requested_budgets_and_history_limits_are_observable_in_production() {
     for n in [11, 13] {
-        for lmm in [1, 5] {
+        for lmm in [1, 5, usize::MAX] {
             for maxit in [0, 2, 8] {
                 for numeric in [false, true] {
                     let mut events = Vec::new();
@@ -58,9 +58,7 @@ fn requested_budgets_and_history_limits_are_observable_in_production() {
                         })
                         .collect();
                     assert!(histories.iter().all(|&history| history <= lmm));
-                    if maxit >= lmm {
-                        assert_eq!(histories.iter().copied().max(), Some(lmm));
-                    }
+                    assert_eq!(histories.iter().copied().max(), Some(lmm.min(maxit + 1)));
                 }
             }
         }
