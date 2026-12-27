@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Allocate at most `maxit + 1` history pairs. A large `lmm` with a small `maxit` needs far less
+  memory, and `lmm = usize::MAX` no longer panics. Results are identical. Thanks to @cheezeeerd (#1).
+
 ## 0.3.1
 
 - Remove a repository instruction file that the 0.3.0 package included.
