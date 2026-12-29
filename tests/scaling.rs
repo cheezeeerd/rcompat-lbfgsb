@@ -100,3 +100,44 @@ fn numerical_gradient_probes_stay_inside_the_original_bounds() {
     assert!(result.is_success());
     assert_eq!(result.value, -7.0);
 }
+
+#[test]
+fn large_gradient_can_be_finite_after_both_scales() {
+    for (fnscale, optimum) in [(1e308, 0.0), (-1e308, 1.0)] {
+        let mut control = OptimControl::default_for_dimension(1);
+        control.parscale[0] = 10.0;
+        control.fnscale = fnscale;
+        let result = optim_lbfgsb_with_gradient(
+            vec![0.5],
+            Bounds::new(vec![0.0], vec![1.0]).unwrap(),
+            |p| 1e308 * p[0],
+            |_| vec![1e308],
+            control,
+        )
+        .unwrap();
+        assert!(result.is_success());
+        assert_eq!(result.par, [optimum]);
+    }
+}
+
+#[test]
+fn tiny_product_does_not_imply_a_stationary_point() {
+    // f(t) = 7/16 + t^2/2 in internal units. At t = 1/2 the intermediate
+    // product is half the smallest subnormal, but the scaled slope is 1/2.
+    let scale = 2.0_f64.powi(-535);
+    let unit = f64::from_bits(1);
+    let mut control = OptimControl::default_for_dimension(1);
+    control.parscale[0] = scale;
+    control.fnscale = unit;
+    let result = optim_lbfgsb_with_gradient(
+        vec![scale / 2.0],
+        Bounds::new(vec![0.0], vec![scale]).unwrap(),
+        |p| unit * (7.0 / 16.0 + 0.5 * (p[0] / scale).powi(2)),
+        |p| vec![(unit / scale) * (p[0] / scale)],
+        control,
+    )
+    .unwrap();
+    assert!(result.is_success());
+    assert_eq!(result.par, [0.0]);
+    assert_eq!(result.value, 0.0);
+}

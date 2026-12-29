@@ -121,7 +121,7 @@ impl Scaling {
                 });
             }
             *value = checked_finite(
-                *value * scale / self.fnscale,
+                scale_gradient(*value, scale, self.fnscale),
                 "gradient scaling",
                 Some(index),
             )?;
@@ -163,6 +163,68 @@ impl Scaling {
         }
         Ok(scaled)
     }
+}
+
+fn scale_gradient(value: f64, scale: f64, fnscale: f64) -> f64 {
+    let product = value * scale;
+    if fnscale.abs() == 1.0 || product.is_normal() || value == 0.0 {
+        product / fnscale
+    } else {
+        extreme_gradient(value, scale, fnscale)
+    }
+}
+
+/// The product overflowed or fell below the normal range. Dividing
+/// first can also overflow or round a tiny gradient to zero. Keep the exact
+/// ratio of the three finite, nonzero inputs until the final rounding.
+#[cold]
+fn extreme_gradient(value: f64, scale: f64, fnscale: f64) -> f64 {
+    // Return a 53-bit integer and e such that |x| = integer * 2^(e - 52).
+    fn parts(x: f64) -> (u128, i32) {
+        let bits = x.abs().to_bits();
+        let exponent = (bits >> 52) as i32;
+        let fraction = bits & ((1 << 52) - 1);
+        if exponent == 0 {
+            let shift = 52 - fraction.ilog2();
+            (u128::from(fraction) << shift, -1022 - shift as i32)
+        } else {
+            (u128::from(fraction | (1 << 52)), exponent - 1023)
+        }
+    }
+
+    let (a, ae) = parts(value);
+    let (b, be) = parts(scale);
+    let (mut divisor, de) = parts(fnscale);
+    let mut exponent = ae + be - de;
+    let mut numerator = a * b;
+    // Normalize the quotient to [2^52, 2^53) with at most one shift.
+    if numerator < divisor << 52 {
+        numerator <<= 1;
+        exponent -= 1;
+    } else if numerator >= divisor << 53 {
+        divisor <<= 1;
+        exponent += 1;
+    }
+
+    let sign = (value.to_bits() ^ fnscale.to_bits()) & (1 << 63);
+    if exponent > 1023 {
+        return f64::from_bits(sign | f64::INFINITY.to_bits());
+    }
+    if exponent < -1075 {
+        return f64::from_bits(sign);
+    }
+    // Subnormal results have fewer significant bits. Even at the half-way
+    // point below the smallest subnormal, both integers fit in 107 bits.
+    if exponent < -1022 {
+        divisor <<= -1022 - exponent;
+        exponent = -1022;
+    }
+    let q = numerator / divisor;
+    let twice_rem = 2 * (numerator % divisor);
+    let round_up = twice_rem > divisor || (twice_rem == divisor && q % 2 == 1);
+    // Including the implicit bit carries into the exponent on rounding.
+    let magnitude = (((exponent + 1022) as u64) << 52) + q as u64 + u64::from(round_up);
+    f64::from_bits(sign | magnitude)
 }
 
 #[cfg(test)]
@@ -207,6 +269,17 @@ mod tests {
 #[cfg(test)]
 mod numerical_tests {
     use super::*;
+
+    #[test]
+    fn extreme_gradient_rounds_once_at_the_range_limits() {
+        let unit = f64::from_bits(1);
+        assert_eq!(scale_gradient(f64::MAX, 1.5, -1.5), -f64::MAX);
+        assert_eq!(scale_gradient(f64::MAX, 3.0, 2.0), f64::INFINITY);
+        assert_eq!(scale_gradient(unit, 0.125, 0.25).to_bits(), 0);
+        assert_eq!(scale_gradient(3.0 * unit, 0.125, 0.25), 2.0 * unit);
+        let normal = f64::MIN_POSITIVE;
+        assert_eq!(scale_gradient(2.0 * normal - unit, 0.25, 0.5), normal);
+    }
 
     #[test]
     fn final_coordinate_and_value_conversions_reject_overflow() {

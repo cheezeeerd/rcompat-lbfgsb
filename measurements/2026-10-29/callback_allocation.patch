@@ -49,7 +49,7 @@
 -            .map(|(index, (&value, &scale))| {
 -                if value.is_finite() {
 -                    checked_finite(
--                        value * scale / self.fnscale,
+-                        scale_gradient(value, scale, self.fnscale),
 -                        "gradient scaling",
 -                        Some(index),
 -                    )
@@ -71,7 +71,7 @@
 +                });
 +            }
 +            *value = checked_finite(
-+                *value * scale / self.fnscale,
++                scale_gradient(*value, scale, self.fnscale),
 +                "gradient scaling",
 +                Some(index),
 +            )?;
