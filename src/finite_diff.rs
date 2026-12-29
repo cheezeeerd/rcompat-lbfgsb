@@ -1,10 +1,12 @@
 use crate::error::{OptimError, checked_finite};
+use crate::scaling::Scaling;
 
 pub(crate) fn finite_difference_gradient<F>(
     x: &[f64],
     lower: &[f64],
     upper: &[f64],
     ndeps: &[f64],
+    scaling: &Scaling,
     mut objective: F,
 ) -> Result<Vec<f64>, OptimError>
 where
@@ -12,7 +14,8 @@ where
 {
     let mut gradient = vec![0.0; x.len()];
 
-    let mut candidate = x.to_vec();
+    // Only the probed coordinate changes. Keep the rest in user units.
+    let mut candidate = scaling.internal_to_user_par(x)?;
     for index in 0..x.len() {
         let h = ndeps[index];
         let forward_room = if upper[index].is_finite() {
@@ -32,7 +35,28 @@ where
         let denominator = forward_step + backward_step;
         checked_finite(denominator, "finite-difference denominator", Some(index))?;
         if denominator > 0.0 {
-            if x[index] + forward_step == x[index] && x[index] - backward_step == x[index] {
+            let forward = checked_finite(
+                x[index] + forward_step,
+                "forward finite-difference coordinate",
+                Some(index),
+            )?;
+            let backward = checked_finite(
+                x[index] - backward_step,
+                "backward finite-difference coordinate",
+                Some(index),
+            )?;
+            let base = candidate[index];
+            let to_user = |value| {
+                if value == x[index] {
+                    Ok(base)
+                } else {
+                    scaling.probe_coordinate(index, value)
+                }
+            };
+            let forward = to_user(forward)?;
+            let backward = to_user(backward)?;
+            // Distinct internal probes can round to the same callback input.
+            if forward == backward {
                 return Err(OptimError::InvalidControl {
                     field: "ndeps",
                     reason: format!(
@@ -40,19 +64,11 @@ where
                     ),
                 });
             }
-            candidate[index] = checked_finite(
-                x[index] + forward_step,
-                "forward finite-difference coordinate",
-                Some(index),
-            )?;
+            candidate[index] = forward;
             let f_plus = objective(&candidate)?;
-            candidate[index] = checked_finite(
-                x[index] - backward_step,
-                "backward finite-difference coordinate",
-                Some(index),
-            )?;
+            candidate[index] = backward;
             let f_minus = objective(&candidate)?;
-            candidate[index] = x[index];
+            candidate[index] = base;
             gradient[index] = checked_finite(
                 (f_plus - f_minus) / denominator,
                 "finite-difference gradient",
@@ -76,9 +92,20 @@ where
 mod tests {
     use super::*;
 
+    fn unscaled_gradient(
+        x: &[f64],
+        lower: &[f64],
+        upper: &[f64],
+        ndeps: &[f64],
+        objective: impl FnMut(&[f64]) -> Result<f64, OptimError>,
+    ) -> Result<Vec<f64>, OptimError> {
+        let scaling = Scaling::new(1.0, vec![1.0; x.len()]);
+        finite_difference_gradient(x, lower, upper, ndeps, &scaling, objective)
+    }
+
     #[test]
     fn approximates_quadratic_gradient() {
-        let gradient = finite_difference_gradient(
+        let gradient = unscaled_gradient(
             &[3.0],
             &[f64::NEG_INFINITY],
             &[f64::INFINITY],
@@ -91,7 +118,7 @@ mod tests {
 
     #[test]
     fn uses_forward_difference_at_lower_bound() {
-        let gradient = finite_difference_gradient(&[0.0], &[0.0], &[10.0], &[1e-5], |x| {
+        let gradient = unscaled_gradient(&[0.0], &[0.0], &[10.0], &[1e-5], |x| {
             Ok((x[0] - 2.0).powi(2))
         })
         .unwrap();
@@ -100,7 +127,7 @@ mod tests {
 
     #[test]
     fn uses_asymmetric_stencil_near_upper_bound() {
-        let gradient = finite_difference_gradient(&[0.99995], &[-1.0], &[1.0], &[1e-4], |x| {
+        let gradient = unscaled_gradient(&[0.99995], &[-1.0], &[1.0], &[1e-4], |x| {
             Ok((x[0] - 0.25).powi(2))
         })
         .unwrap();
@@ -109,7 +136,7 @@ mod tests {
 
     #[test]
     fn uses_asymmetric_stencil_near_lower_bound() {
-        let gradient = finite_difference_gradient(&[-0.99995], &[-1.0], &[1.0], &[1e-4], |x| {
+        let gradient = unscaled_gradient(&[-0.99995], &[-1.0], &[1.0], &[1e-4], |x| {
             Ok((x[0] + 0.25).powi(2))
         })
         .unwrap();
@@ -118,10 +145,15 @@ mod tests {
 
     #[test]
     fn fixed_parameter_has_zero_gradient() {
-        let gradient = finite_difference_gradient(&[1.0], &[1.0], &[1.0], &[1e-5], |x| {
-            Ok((x[0] - 2.0).powi(2))
-        })
-        .unwrap();
+        let gradient =
+            unscaled_gradient(
+                &[1.0],
+                &[1.0],
+                &[1.0],
+                &[1e-5],
+                |x| Ok((x[0] - 2.0).powi(2)),
+            )
+            .unwrap();
         assert_eq!(gradient, vec![0.0]);
     }
 
@@ -129,7 +161,7 @@ mod tests {
     fn repeats_base_value_for_each_one_sided_coordinate() {
         let mut calls = Vec::new();
         let gradient =
-            finite_difference_gradient(&[0.0, 1.0], &[0.0, -1.0], &[2.0, 1.0], &[0.1, 0.1], |x| {
+            unscaled_gradient(&[0.0, 1.0], &[0.0, -1.0], &[2.0, 1.0], &[0.1, 0.1], |x| {
                 calls.push(x.to_vec());
                 Ok(x[0] + 2.0 * x[1])
             })
@@ -152,7 +184,7 @@ mod tests {
     fn signed_bound_room_recovers_from_feasible_roundoff() {
         let x = f64::from_bits(0xc03e_0000_0000_0002);
         let mut calls = Vec::new();
-        let gradient = finite_difference_gradient(&[x], &[-30.0], &[30.0], &[1e-3], |point| {
+        let gradient = unscaled_gradient(&[x], &[-30.0], &[30.0], &[1e-3], |point| {
             calls.push(point[0]);
             Ok(point[0])
         })

@@ -65,12 +65,12 @@
     "src/control.rs": "426e8ee9497ac5c86fab2549815c1d679d768f0089650cb7b456a919e6cea11e",
     "src/diagnostics.rs": "933b4d78980d759ca29a25f2346e8896ddf8bd8bcd1d98d5e533a8355a9f50c6",
     "src/error.rs": "3bfb2351c8088cfc27703ecac10821c78c060905fef9ca7015571ff81fb675c5",
-    "src/finite_diff.rs": "9eff63c12531e8a8a6204a3758e3c2cc757596e747a78b52919a749bb8b2c8f3",
+    "src/finite_diff.rs": "5f13826191447dbe2d27611800d3a5d973353cd14ada9c5124608b9125c41fc6",
     "src/lib.rs": "6695d4743f04d1ba3dac386ce2a2d1215b9df6bf17bec0df6dd11e295caf21a4",
-    "src/objective.rs": "48d2d08e383702f43fd008da460209da0122d0006a8b4b2ea833e28132c992d7",
+    "src/objective.rs": "7cd7632ce4ee0307909a99f70ac2791e31f2e7ab79feb0bba91731fe00b8afed",
     "src/profile.rs": "fef113f1ab1d7b615d3a4c1a00f0d5bc92c0dc68ef57cda7bde5d82e8189a20c",
     "src/result.rs": "b13fc58fc0d6f19a909856086a4ba51efbb8801c4e1c124db54816b03a331acc",
-    "src/scaling.rs": "4c1d2b252d0875cafc02f05dc2b0555f7ae76b7f1e4d146c58de76458a0eabee"
+    "src/scaling.rs": "7144121d5d55667e2a6a943fc3af4b70a7932e800968c39a6769bb8f5a12a1ad"
   },
   "production_after": {
     "src/backend/mod.rs": "37f2f1c006ee9ee65994943c8ed49ea0f53c4d6327fd41673a7e8ad2cd95dee7",
@@ -105,12 +105,12 @@
     "src/control.rs": "426e8ee9497ac5c86fab2549815c1d679d768f0089650cb7b456a919e6cea11e",
     "src/diagnostics.rs": "933b4d78980d759ca29a25f2346e8896ddf8bd8bcd1d98d5e533a8355a9f50c6",
     "src/error.rs": "3bfb2351c8088cfc27703ecac10821c78c060905fef9ca7015571ff81fb675c5",
-    "src/finite_diff.rs": "9eff63c12531e8a8a6204a3758e3c2cc757596e747a78b52919a749bb8b2c8f3",
+    "src/finite_diff.rs": "5f13826191447dbe2d27611800d3a5d973353cd14ada9c5124608b9125c41fc6",
     "src/lib.rs": "6695d4743f04d1ba3dac386ce2a2d1215b9df6bf17bec0df6dd11e295caf21a4",
-    "src/objective.rs": "9db51ad8fc07aa96a746ab1921f72e6e5236f31d091fe7598938597fea3bd058",
+    "src/objective.rs": "efd6f711f926c001fca1a03cfbd17d87ddc16dfbc153cf766523d9aedc8b7544",
     "src/profile.rs": "fef113f1ab1d7b615d3a4c1a00f0d5bc92c0dc68ef57cda7bde5d82e8189a20c",
     "src/result.rs": "b13fc58fc0d6f19a909856086a4ba51efbb8801c4e1c124db54816b03a331acc",
-    "src/scaling.rs": "c8b8fa1f0e41cd266ce3683dbfc2e4f3ac22cd96fc94e62df503e65a3265d4db"
+    "src/scaling.rs": "1c79f483367fae84cbb0711a2794ad23005700320741e1502143c90fd0bb6ae9"
   },
   "production_buffered": {
     "src/backend/mod.rs": "37f2f1c006ee9ee65994943c8ed49ea0f53c4d6327fd41673a7e8ad2cd95dee7",
@@ -145,12 +145,12 @@
     "src/control.rs": "426e8ee9497ac5c86fab2549815c1d679d768f0089650cb7b456a919e6cea11e",
     "src/diagnostics.rs": "933b4d78980d759ca29a25f2346e8896ddf8bd8bcd1d98d5e533a8355a9f50c6",
     "src/error.rs": "3bfb2351c8088cfc27703ecac10821c78c060905fef9ca7015571ff81fb675c5",
-    "src/finite_diff.rs": "9eff63c12531e8a8a6204a3758e3c2cc757596e747a78b52919a749bb8b2c8f3",
+    "src/finite_diff.rs": "5f13826191447dbe2d27611800d3a5d973353cd14ada9c5124608b9125c41fc6",
     "src/lib.rs": "6695d4743f04d1ba3dac386ce2a2d1215b9df6bf17bec0df6dd11e295caf21a4",
-    "src/objective.rs": "48d2d08e383702f43fd008da460209da0122d0006a8b4b2ea833e28132c992d7",
+    "src/objective.rs": "7cd7632ce4ee0307909a99f70ac2791e31f2e7ab79feb0bba91731fe00b8afed",
     "src/profile.rs": "fef113f1ab1d7b615d3a4c1a00f0d5bc92c0dc68ef57cda7bde5d82e8189a20c",
     "src/result.rs": "b13fc58fc0d6f19a909856086a4ba51efbb8801c4e1c124db54816b03a331acc",
-    "src/scaling.rs": "4c1d2b252d0875cafc02f05dc2b0555f7ae76b7f1e4d146c58de76458a0eabee"
+    "src/scaling.rs": "7144121d5d55667e2a6a943fc3af4b70a7932e800968c39a6769bb8f5a12a1ad"
   },
   "history_budget_replay": {
     "date": "2026-12-26",
@@ -173,6 +173,27 @@
       "production_after": "7cd83e107fb59732c71275b5ccbbb6bb83385f1a21b584f15f57fd20950c17db",
       "production_before": "26b0f28b3a55ad194689f49573a266da363dbd959993bdcc506a9fefc93b5f17",
       "production_buffered": "26b0f28b3a55ad194689f49573a266da363dbd959993bdcc506a9fefc93b5f17"
+    }
+  },
+  "finite_difference_replay": {
+    "date": "2026-12-29",
+    "system": "macOS 26.3.1 (a) arm64",
+    "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+    "comparison": "Rebuilt all four runs with the original sample counts. Every non-timing field matched. The CSVs retain their original timings.",
+    "prior_finite_diff_sha256": {
+      "production_after": "9eff63c12531e8a8a6204a3758e3c2cc757596e747a78b52919a749bb8b2c8f3",
+      "production_before": "9eff63c12531e8a8a6204a3758e3c2cc757596e747a78b52919a749bb8b2c8f3",
+      "production_buffered": "9eff63c12531e8a8a6204a3758e3c2cc757596e747a78b52919a749bb8b2c8f3"
+    },
+    "prior_objective_sha256": {
+      "production_after": "9db51ad8fc07aa96a746ab1921f72e6e5236f31d091fe7598938597fea3bd058",
+      "production_before": "48d2d08e383702f43fd008da460209da0122d0006a8b4b2ea833e28132c992d7",
+      "production_buffered": "48d2d08e383702f43fd008da460209da0122d0006a8b4b2ea833e28132c992d7"
+    },
+    "prior_scaling_sha256": {
+      "production_after": "c8b8fa1f0e41cd266ce3683dbfc2e4f3ac22cd96fc94e62df503e65a3265d4db",
+      "production_before": "4c1d2b252d0875cafc02f05dc2b0555f7ae76b7f1e4d146c58de76458a0eabee",
+      "production_buffered": "4c1d2b252d0875cafc02f05dc2b0555f7ae76b7f1e4d146c58de76458a0eabee"
     }
   }
 }

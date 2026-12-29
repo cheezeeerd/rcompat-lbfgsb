@@ -57,7 +57,9 @@ where
     }
 
     fn internal_value(&mut self, x: &[f64]) -> Result<f64, OptimError> {
-        scaled_value(&mut self.objective, &self.scaling, &mut self.user_par, x)
+        self.scaling
+            .internal_to_user_par_into(x, &mut self.user_par)?;
+        scaled_value(&mut self.objective, &self.scaling, &self.user_par)
     }
 
     fn internal_gradient(&mut self, x: &[f64]) -> Result<Vec<f64>, OptimError> {
@@ -70,10 +72,14 @@ where
 
         let objective = &mut self.objective;
         let scaling = &self.scaling;
-        let user_par = &mut self.user_par;
-        finite_difference_gradient(x, &self.lower, &self.upper, &self.ndeps, |candidate| {
-            scaled_value(objective, scaling, user_par, candidate)
-        })
+        finite_difference_gradient(
+            x,
+            &self.lower,
+            &self.upper,
+            &self.ndeps,
+            scaling,
+            |user_par| scaled_value(objective, scaling, user_par),
+        )
     }
 }
 
@@ -100,10 +106,8 @@ where
 fn scaled_value<F: FnMut(&[f64]) -> f64>(
     objective: &mut F,
     scaling: &Scaling,
-    user_par: &mut Vec<f64>,
-    x: &[f64],
+    user_par: &[f64],
 ) -> Result<f64, OptimError> {
-    scaling.internal_to_user_par_into(x, user_par)?;
     let user_value = objective(user_par);
     if !user_value.is_finite() {
         return Err(OptimError::NonFiniteObjective { value: user_value });

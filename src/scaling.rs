@@ -67,6 +67,20 @@ impl Scaling {
         Ok(())
     }
 
+    /// A bounded difference can round outside the box when adding the step
+    /// or converting back to user units. Leave line search points unchanged.
+    pub(crate) fn probe_coordinate(&self, index: usize, value: f64) -> Result<f64, OptimError> {
+        let user = checked_finite(
+            value * self.parscale[index],
+            "parameter unscaling",
+            Some(index),
+        )?;
+        Ok(match &self.user_bounds {
+            Some(bounds) => user.clamp(bounds.lower[index], bounds.upper[index]),
+            None => user,
+        })
+    }
+
     pub(crate) fn user_value_to_internal(&self, value: f64) -> Result<f64, OptimError> {
         checked_finite(value / self.fnscale, "objective scaling", None)
     }
